@@ -1,0 +1,4 @@
+- Backend: Python + FastAPI
+- TTS engine: Piper ONNX
+- Frontend: Basic HTML, CSS and JavaScript
+- Voice: Your downloaded fi_FI-harri-medium model

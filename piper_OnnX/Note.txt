@@ -1,0 +1,13 @@
+
+python3 -m venv venv_text_voice
+source venv_text_voice/bin/activate
+
+pip install piper-tts fastapi uvicorn
+python -m piper.download_voices fi_FI-harri-medium
+
+python -m piper \
+  -m fi_FI-harri-medium \
+  -f output.wav \
+  -- "Hei! Mitä kuuluu? Tänään on hyvä päivä."
+
+  pip install fastapi uvicorn

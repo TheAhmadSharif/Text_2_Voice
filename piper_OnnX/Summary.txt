@@ -1,0 +1,253 @@
+# **Project Summary: Personal Finnish Text-to-Speech (TTS) Application**
+
+This summary captures the project setup, completed work, available voice models, and future plans so the project can continue in a new conversation.
+
+## **1. Project objective**
+
+I am developing a **local Text-to-Speech application** that converts written text into natural Finnish speech.
+
+My goals are to:
+
+- Use free or open-source TTS models instead of depending on paid services such as ElevenLabs.
+- Support multiple Finnish voices.
+- Listen to voice samples before downloading models.
+- Eventually create my own Finnish TTS voice model.
+- Access the application through a simple web interface.
+- Run the application locally on Ubuntu.
+
+## **2. Development environment**
+
+| Component            | Details               |
+| -------------------- | --------------------- |
+| Computer             | HP EliteBook 830 G8   |
+| Operating system     | Ubuntu 24.04          |
+| Programming language | Python                |
+| Backend              | FastAPI               |
+| Server               | Uvicorn               |
+| TTS engine           | Piper                 |
+| Model format         | ONNX                  |
+| Frontend             | HTML, CSS, JavaScript |
+| Python environment   | Virtual environment   |
+
+Project directory:
+
+```plaintext
+~/Desktop/Text_to_Voice/
+```
+
+Current project structure:
+
+```plaintext
+Text_to_Voice/
+│
+├── index.py
+├── fi_FI-harri-medium.onnx
+├── fi_FI-harri-medium.onnx.json
+├── fi_FI-asmo-medium.onnx
+├── fi_FI-asmo-medium.onnx.json
+├── output.wav
+├── Note.txt
+│
+├── static/
+│   └── index.html
+│
+└── venv_text_voice/
+```
+
+The Asmo files were the additional voice files we planned to download. Their successful download should be verified before assuming they are present.
+
+## **3. Current application status**
+
+Working successfully
+
+The FastAPI application is running successfully.
+
+Start the application:
+
+```bash
+cd ~/Desktop/Text_to_Voice
+
+source venv_text_voice/bin/activate
+
+uvicorn index:app --reload
+```
+
+Open the application:
+
+```plaintext
+http://127.0.0.1:8000
+```
+
+Available endpoints:
+
+| Endpoint  | Purpose                   |
+| --------- | ------------------------- |
+| `/`       | Web application           |
+| `/voices` | List available TTS voices |
+| `/tts`    | Generate speech from text |
+
+The application automatically discovers `.onnx` voice models and their matching `.onnx.json` configuration files.
+
+The frontend automatically populates the voice dropdown using `/voices`.
+
+Users can:
+
+1. Select a voice.
+2. Enter text.
+3. Generate speech.
+4. Listen to the generated audio.
+5. Download the WAV file.
+
+**Important:** The Python file is `index.py`, so the correct command is `uvicorn index:app --reload`, not `uvicorn main:app --reload`.
+
+## **4. Finnish Piper voice models**
+
+We discussed two Finnish voice models.
+
+[Text to Speech on macOS with Piper | ThoughtAsylum](https://images.openai.com/static-rsc-4/FDY639GVhK8KQ63hgOzw8ZdB21UWmeTTUOSmr0uSh8ReknzLMywQKLs-dRcDGZkE_peGuN5qnUsk4nmGXyeJApedEGYdPB7LDfqY80LBAWLLpSWLXEZtOXsL7LQ5Mge_7NhPgrnwJUDS8lgIvgPEMC7bkUjV9PUYABqsdKYjFdY?purpose=inline)
+
+**Harri – Finnish Medium**
+
+- Existing voice model.
+- Male Finnish voice.
+- Official Piper voice.
+- MIT licence.
+
+[Piper TTS - Easy With AI](https://images.openai.com/static-rsc-4/A5CRxObsXCSqm3HWNtpSyDHHTk2hJv4B6jPDjaamxS01VrhsAIC4gG6RowFCo7uxSPgufger4cpWO2aPJ1Ss_et2xD1SC-RfNV1cVWdUWZ7ufK-hsv8a-lN4uBMfLf7GIB0dMQ6-2u4VtU04KVw429XltAW75LC0fT5rVCyqdB0?purpose=inline)
+
+**Asmo – Finnish Medium**
+
+- Additional community model.
+- Different male voice.
+- CC BY-NC 4.0 licence.
+- Commercial use is restricted.
+
+Asmo model download URLs:
+
+**ONNX model:**
+
+[https://huggingface.co/AsmoKoskinen/Piper_Finnish_Model/resolve/main/fi_FI-asmo-medium.onnx](https://huggingface.co/AsmoKoskinen/Piper_Finnish_Model/resolve/main/fi_FI-asmo-medium.onnx?utm_source=chatgpt.com)
+
+**Configuration file:**
+
+[https://huggingface.co/AsmoKoskinen/Piper_Finnish_Model/resolve/main/fi_FI-asmo-medium.onnx.json](https://huggingface.co/AsmoKoskinen/Piper_Finnish_Model/resolve/main/fi_FI-asmo-medium.onnx.json?utm_source=chatgpt.com)
+
+Download commands:
+
+```bash
+cd ~/Desktop/Text_to_Voice
+
+wget -O fi_FI-asmo-medium.onnx \
+"https://huggingface.co/AsmoKoskinen/Piper_Finnish_Model/resolve/main/fi_FI-asmo-medium.onnx"
+
+wget -O fi_FI-asmo-medium.onnx.json \
+"https://huggingface.co/AsmoKoskinen/Piper_Finnish_Model/resolve/main/fi_FI-asmo-medium.onnx.json"
+```
+
+After downloading, restart the application so it discovers the new model.
+
+## **5. Listen before downloading a voice**
+
+I want to preview Finnish voices before downloading their models.
+
+Useful resource:
+
+\- PiperHub: [https://piperhub.org/](https://piperhub.org/?utm_source=chatgpt.com)
+
+The objective is to listen to sample audio, compare voices, and download only the models I like.
+
+We also discussed that adding another Piper-compatible model is relatively straightforward, whereas models built for other TTS engines require separate integration.
+
+## **6. Future project: Create my own Finnish voice model**
+
+I asked whether it is possible to create my own TTS model.
+
+The answer is yes.
+
+There are three possible directions:
+
+| Approach            | Description                                                              |
+| ------------------- | ------------------------------------------------------------------------ |
+| Own voice           | Record myself speaking Finnish and create a digital version of my voice. |
+| New synthetic voice | Create a completely new Finnish male or female voice.                    |
+| Fine-tuning         | Improve or customize an existing Finnish voice model.                    |
+
+The recommended initial direction is to experiment with Piper fine-tuning.
+
+### **Proposed training workflow**
+
+1. Build a recording webpage.
+2. Display Finnish sentences one at a time.
+3. Record my pronunciation.
+4. Save audio files with matching Finnish transcripts.
+5. Prepare and validate the dataset.
+6. Fine-tune a suitable Piper model.
+7. Export the trained model to ONNX.
+8. Integrate the new model into the existing FastAPI application.
+
+Possible recording dataset sizes discussed:
+
+| Recording duration | Purpose                                     |
+| ------------------ | ------------------------------------------- |
+| 15–30 minutes      | Small experiment                            |
+| 1–2 hours          | Initial fine-tuning experiment              |
+| 5–10 hours         | More substantial dataset                    |
+| 10+ hours          | Potentially better coverage and consistency |
+
+These are approximate planning estimates, not guaranteed training requirements.
+
+### **Training hardware**
+
+My HP EliteBook 830 G8 running Ubuntu 24.04 can handle:
+
+- Recording audio.
+- Preparing datasets.
+- Processing transcripts.
+- Running the finished ONNX model.
+
+For model training, a GPU-based cloud environment such as Google Colab may be more practical.
+
+## **7. Recommended next development steps**
+
+## **Development roadmap**
+
+1. **Verify multiple voices**
+
+   Confirm Harri and Asmo work and compare their output.
+2. **Explore additional Finnish models**
+
+   Find other voices and listen to samples before downloading.
+3. **Improve the web interface**
+
+   Add voice previews, recording controls, speech settings and better audio playback.
+4. **Build a recording tool**
+
+   Create a webpage for recording Finnish sentences and storing transcripts.
+5. **Prepare a training dataset**
+
+   Organize recordings and transcripts for model training.
+6. **Train a custom voice**
+
+   Experiment with fine-tuning and evaluate the results.
+7. **Integrate the custom model**
+
+   Make the trained voice selectable in the existing application.
+
+## **8. Instructions for continuing in a new conversation**
+
+The following is the current project context and should be used when starting the next conversation:
+
+- I have a working FastAPI + Piper TTS application on Ubuntu 24.04.
+- My project is located at `~/Desktop/Text_to_Voice`.
+- The backend is `index.py`.
+- The frontend is `static/index.html`.
+- I already have the Finnish Harri voice working.
+- I am exploring the Asmo Finnish voice and other available models.
+- I want to listen to voice samples before downloading models.
+- My long-term goal is to create my own Finnish TTS voice model.
+- I prefer practical, step-by-step instructions with complete code examples when needed.
+- Avoid unnecessarily replacing working code. Build on the existing application.
+- Explain technical decisions and licensing restrictions.
+- Prefer free and open-source solutions.
+
+**Main objective:** Develop a multi-voice Finnish TTS web application and eventually train and integrate my own Finnish voice model.

@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Finnish Text to Speech</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #00000012;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #222;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+            font-weight: bold;
+        }
+
+        textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 160px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 13px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        audio {
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .download {
+            display: inline-block;
+            margin-top: 12px;
+            color: #2563eb;
+        }
+
+        #status {
+            margin-top: 15px;
+            color: #555;
+        }
+
+        .small {
+            font-size: 13px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Finnish Text-to-Speech</h2>
+
+    <p class="small">
+        Convert Finnish text into natural speech using Piper AI.
+    </p>
+
+    <label for="voice">Select Voice</label>
+
+    <select id="voice">
+        <option value="">Loading voices...</option>
+    </select>
+
+    <label for="text">Enter Finnish Text</label>
+
+    <textarea
+        id="text"
+        placeholder="Hei! Mitä kuuluu? Minun nimeni on Ahmad."
+    >Hei! Minun nimeni on Ahmad.
+Asun Tampereella Suomessa.
+Opiskelen suomea ja haluan puhua sujuvasti suomea.</textarea>
+
+    <button id="generate" onclick="generateSpeech()">
+        Generate Speech
+    </button>
+
+    <div id="status"></div>
+
+    <div id="audioContainer" hidden>
+
+        <label>Generated Audio</label>
+
+        <audio id="audio" controls></audio>
+
+        <br>
+
+        <a id="download" class="download" download="finnish_speech.wav">
+            Download WAV
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+
+    let audioUrl = null;
+
+    // Load available voices
+    async function loadVoices() {
+
+        const select = document.getElementById("voice");
+
+        try {
+
+            const response = await fetch("/voices");
+
+            if (!response.ok) {
+                throw new Error("Could not load voices");
+            }
+
+            const data = await response.json();
+
+            select.innerHTML = "";
+
+            data.voices.forEach(voice => {
+
+                const option = document.createElement("option");
+
+                option.value = voice.id;
+
+                option.textContent =
+                    voice.name + " (" + voice.language + ")";
+
+                select.appendChild(option);
+
+            });
+
+            if (data.total === 0) {
+                select.innerHTML =
+                    '<option value="">No voices available</option>';
+            }
+
+        } catch (error) {
+
+            select.innerHTML =
+                '<option value="">Failed to load voices</option>';
+
+            document.getElementById("status").textContent =
+                error.message;
+        }
+    }
+
+
+    // Generate speech
+    async function generateSpeech() {
+
+        const text = document.getElementById("text").value.trim();
+
+        const voice = document.getElementById("voice").value;
+
+        const button = document.getElementById("generate");
+
+        const status = document.getElementById("status");
+
+        const audio = document.getElementById("audio");
+
+        if (!text) {
+            status.textContent = "Please enter some Finnish text.";
+            return;
+        }
+
+        if (!voice) {
+            status.textContent = "Please select a voice.";
+            return;
+        }
+
+        button.disabled = true;
+
+        button.textContent = "Generating...";
+
+        status.textContent = "Generating Finnish speech. Please wait...";
+
+        document.getElementById("audioContainer").hidden = true;
+
+        try {
+
+            const response = await fetch("/tts", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    text: text,
+                    voice: voice
+                })
+
+            });
+
+            if (!response.ok) {
+
+                const error = await response.json();
+
+                throw new Error(error.detail || "Generation failed");
+
+            }
+
+            const blob = await response.blob();
+
+            if (audioUrl) {
+                URL.revokeObjectURL(audioUrl);
+            }
+
+            audioUrl = URL.createObjectURL(blob);
+
+            audio.src = audioUrl;
+
+            document.getElementById("download").href = audioUrl;
+
+            document.getElementById("audioContainer").hidden = false;
+
+            status.textContent = "Speech generated successfully!";
+
+        } catch (error) {
+
+            status.textContent = "Error: " + error.message;
+
+        } finally {
+
+            button.disabled = false;
+
+            button.textContent = "Generate Speech";
+
+        }
+    }
+
+
+    // Initialize application
+    loadVoices();
+
+</script>
+
+</body>
+</html>
